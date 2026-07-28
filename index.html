@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Plans for the Future · Concentration Game</title>
+<meta name="description" content="English–Spanish memory game. Vocabulary building activity: My Plans for the Future (A2–B1).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,900&family=Karla:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0C1826;
+  --ink-2:#132436;
+  --teal:#12A8A4;
+  --teal-deep:#0F7173;
+  --coral:#FF6A4D;
+  --gold:#F2C14E;
+  --sand:#F4EDE4;
+  --mist:#9FB3C1;
+  --line:rgba(159,179,193,.22);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Karla',system-ui,sans-serif;
+  background:var(--ink);
+  color:var(--sand);
+  min-height:100%;
+  padding:clamp(14px,3vw,36px);
+  position:relative;
+  overflow-x:hidden;
+}
+/* atmosphere */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60vw 60vw at 12% -10%, rgba(18,168,164,.20), transparent 60%),
+    radial-gradient(50vw 50vw at 95% 8%, rgba(255,106,77,.16), transparent 62%),
+    radial-gradient(70vw 50vw at 50% 115%, rgba(242,193,78,.10), transparent 65%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+
+/* ---------- header ---------- */
+header{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;
+  padding-bottom:16px;margin-bottom:20px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--teal);font-weight:800;margin-bottom:6px;
+}
+h1{
+  font-family:'Fraunces',Georgia,serif;font-weight:900;
+  font-size:clamp(1.7rem,5.2vw,3.1rem);line-height:.98;
+  letter-spacing:-.02em;color:#fff;
+}
+h1 em{font-style:italic;font-weight:300;color:var(--gold)}
+.tagline{color:var(--mist);font-size:.86rem;max-width:34ch;margin-left:auto;text-align:right;line-height:1.45}
+@media(max-width:720px){.tagline{margin-left:0;text-align:left}}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.levels{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  font-family:'Karla',sans-serif;font-size:.74rem;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;
+  background:transparent;color:var(--mist);
+  border:1px solid var(--line);border-radius:99px;
+  padding:8px 15px;cursor:pointer;transition:.22s;
+}
+.chip:hover{color:#fff;border-color:var(--teal);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--ink);box-shadow:0 6px 18px rgba(18,168,164,.32)}
+.chip.alt[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 6px 18px rgba(255,106,77,.32)}
+.tools{display:flex;gap:7px}
+.icon-btn{
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--sand);
+  border-radius:10px;padding:8px 13px;cursor:pointer;font-size:.76rem;font-weight:700;transition:.2s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.12);border-color:var(--teal)}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:22px;
+}
+.stat{background:var(--ink-2);padding:11px 14px}
+.stat dt{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);margin-bottom:3px}
+.stat dd{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;color:#fff;font-variant-numeric:tabular-nums}
+.stat dd.hot{color:var(--gold)}
+
+/* ---------- board ---------- */
+#board{
+  display:grid;gap:clamp(7px,1.3vw,12px);
+  grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+}
+.card{
+  position:relative;aspect-ratio:3/4;perspective:1100px;
+  background:none;border:0;padding:0;cursor:pointer;
+  animation:deal .42s cubic-bezier(.2,.9,.3,1.3) both;
+}
+@keyframes deal{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+.inner{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,.1,.2,1);
+}
+.card.flipped .inner,.card.matched .inner{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius);display:grid;place-items:center;
+  padding:9px;text-align:center;overflow:hidden;
+}
+/* back */
+.back{
+  background:linear-gradient(150deg,var(--ink-2),#0A1420);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.back span{
+  font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;color:var(--teal);opacity:.5;
+}
+.back::after{
+  content:"";position:absolute;inset:7px;border-radius:9px;
+  border:1px dashed rgba(18,168,164,.25);
+}
+.card:hover .back{border-color:var(--teal);transform:translateY(-2px)}
+/* front */
+.front{
+  transform:rotateY(180deg);
+  background:var(--sand);color:var(--ink);
+  border:1px solid transparent;
+  display:flex;flex-direction:column;justify-content:center;gap:7px;
+}
+.tag{
+  font-size:.55rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;align-self:center;
+}
+.tag.en{background:var(--ink);color:var(--gold)}
+.tag.es{background:var(--coral);color:#fff}
+.term{
+  font-family:'Fraunces',serif;font-weight:600;line-height:1.12;
+  font-size:clamp(.78rem,2.1vw,1rem);hyphens:auto;
+}
+.card.matched .front{
+  background:linear-gradient(160deg,#12A8A4,#0F7173);color:#fff;
+  border-color:rgba(255,255,255,.35);
+  box-shadow:0 0 0 2px rgba(18,168,164,.35),0 10px 26px rgba(18,168,164,.25);
+}
+.card.matched .tag.en{background:rgba(0,0,0,.35);color:var(--gold)}
+.card.matched .tag.es{background:rgba(0,0,0,.35);color:#fff}
+.card.matched{cursor:default;animation:pop .4s ease}
+@keyframes pop{40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.card.wrong .front{background:#FFE2DC;border-color:var(--coral);animation:shake .38s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.card:disabled{cursor:default}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:var(--radius)}
+
+/* ---------- overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;
+  background:rgba(6,14,22,.86);backdrop-filter:blur(7px);
+}
+.overlay.on{display:grid;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{
+  background:var(--ink-2);border:1px solid var(--line);border-radius:20px;
+  padding:clamp(22px,4vw,38px);max-width:560px;width:100%;
+  max-height:88vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.55);
+}
+.panel h2{font-family:'Fraunces',serif;font-size:clamp(1.5rem,4vw,2.2rem);color:#fff;line-height:1.05;margin-bottom:6px}
+.panel h2 em{font-style:italic;color:var(--gold);font-weight:300}
+.panel p{color:var(--mist);font-size:.9rem;line-height:1.6;margin-bottom:16px}
+.result{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 20px}
+.pill{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:9px 14px;flex:1 1 110px}
+.pill b{display:block;font-family:'Fraunces',serif;font-size:1.4rem;color:var(--teal)}
+.pill span{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mist)}
+.review{border-top:1px solid var(--line);padding-top:14px;margin-bottom:20px}
+.review li{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:6px 0;border-bottom:1px dotted var(--line);font-size:.84rem;
+}
+.review li b{color:#fff;font-weight:600}
+.review li span{color:var(--gold);text-align:right}
+.review ul{list-style:none}
+.btn{
+  font-family:'Karla',sans-serif;font-weight:800;font-size:.8rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  background:var(--coral);color:#fff;border:0;border-radius:11px;
+  padding:13px 24px;cursor:pointer;transition:.2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(255,106,77,.35)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sand)}
+.btn.ghost:hover{border-color:var(--teal);box-shadow:none}
+.panel-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+/* ---------- mode switcher ---------- */
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modes{display:flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:4px}
+.mode-btn{
+  font-family:'Karla',sans-serif;font-size:.75rem;font-weight:800;letter-spacing:.06em;
+  background:transparent;border:0;color:var(--mist);border-radius:99px;
+  padding:9px 17px;cursor:pointer;transition:.22s;white-space:nowrap;
+}
+.mode-btn:hover{color:#fff}
+.mode-btn[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+[hidden]{display:none!important}
+
+/* ---------- sentence builder ---------- */
+.s-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.s-title{font-family:'Fraunces',serif;font-size:clamp(1.15rem,3vw,1.7rem);color:#fff;line-height:1.05}
+.s-sub{color:var(--mist);font-size:.82rem;margin-top:3px}
+.hud-s{margin:0;min-width:250px;flex:0 1 320px}
+.slot{
+  min-height:104px;border-radius:var(--radius);
+  border:1px dashed rgba(18,168,164,.45);background:rgba(18,168,164,.06);
+  padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;
+  margin-bottom:14px;transition:.25s;
+}
+.slot:empty::before{
+  content:"Tap the words below to build the sentence  ·  Toca las palabras para construir la frase";
+  color:var(--mist);font-size:.8rem;font-style:italic;
+}
+.slot.ok{border-style:solid;border-color:var(--teal);background:rgba(18,168,164,.16);box-shadow:0 0 0 3px rgba(18,168,164,.18)}
+.slot.no{border-color:var(--coral);background:rgba(255,106,77,.10);animation:shake .38s}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:44px}
+.word{
+  font-family:'Karla',sans-serif;font-size:clamp(.82rem,2.2vw,.98rem);font-weight:600;
+  background:var(--sand);color:var(--ink);border:1px solid transparent;
+  border-radius:9px;padding:9px 14px;cursor:pointer;transition:.18s;
+  box-shadow:0 3px 0 rgba(0,0,0,.35);
+}
+.word:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.word:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.word.in-slot{background:#fff;box-shadow:0 3px 0 rgba(18,168,164,.5)}
+.word.locked{background:var(--gold);cursor:default;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.word.ghost{opacity:.18;pointer-events:none}
+.word:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.feedback{min-height:24px;font-size:.86rem;font-weight:600;margin-bottom:14px}
+.feedback.good{color:var(--teal)}
+.feedback.bad{color:var(--coral)}
+.s-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.s-actions .btn{padding:11px 20px}
+.progress{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .45s ease}
+
+footer{
+  margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--mist);font-size:.72rem;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Vocabulary Building Activity · A2–B1</p>
+      <h1>My Plans for <em>the Future</em></h1>
+    </div>
+    <p class="tagline">Concentration game — match each English expression with its Spanish meaning. <strong>Empareja cada expresión con su significado.</strong></p>
+  </header>
+
+  <div class="topbar">
+    <div class="modes" role="group" aria-label="Choose a game / Elige un juego">
+      <button class="mode-btn" data-mode="memory" aria-pressed="true">🃏 Concentration</button>
+      <button class="mode-btn" data-mode="sentence" aria-pressed="false">🔤 Secret Sentences</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="sound" aria-pressed="true">🔊 Sound</button>
+      <button class="icon-btn" id="restart">↻ New game</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME 1 : CONCENTRATION ============ -->
+  <section id="mode-memory">
+    <div class="controls">
+      <div class="levels" role="group" aria-label="Choose a set / Elige un bloque">
+        <button class="chip" data-set="A" aria-pressed="false">A · Feelings</button>
+        <button class="chip" data-set="B" aria-pressed="false">B · School</button>
+        <button class="chip" data-set="C" aria-pressed="false">C · Dreams</button>
+        <button class="chip" data-set="D" aria-pressed="false">D · Skills</button>
+        <button class="chip alt" data-set="MIX" aria-pressed="true">★ Challenge · 10 random</button>
+      </div>
+    </div>
+
+    <dl class="hud">
+      <div class="stat"><dt>Pairs</dt><dd id="s-pairs">0 / 0</dd></div>
+      <div class="stat"><dt>Moves</dt><dd id="s-moves">0</dd></div>
+      <div class="stat"><dt>Accuracy</dt><dd id="s-acc">—</dd></div>
+      <div class="stat"><dt>Streak</dt><dd id="s-streak">0</dd></div>
+      <div class="stat"><dt>Time</dt><dd id="s-time">0:00</dd></div>
+      <div class="stat"><dt>Best</dt><dd id="s-best" class="hot">—</dd></div>
+    </dl>
+
+    <div id="board" aria-label="Game board"></div>
+  </section>
+
+  <!-- ============ GAME 2 : SECRET SENTENCES ============ -->
+  <section id="mode-sentence" hidden>
+    <div class="s-head">
+      <div>
+        <p class="eyebrow">Secret sentence <span id="q-idx">1</span> / 20</p>
+        <h2 class="s-title">Put the words in the correct order</h2>
+        <p class="s-sub">Ordena las palabras y forma la frase. Toca una palabra para colocarla o quitarla.</p>
+      </div>
+      <dl class="hud hud-s">
+        <div class="stat"><dt>Solved</dt><dd id="q-solved">0</dd></div>
+        <div class="stat"><dt>First try</dt><dd id="q-first" class="hot">0</dd></div>
+        <div class="stat"><dt>Hints</dt><dd id="q-hints">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="slot" id="slot" aria-label="Your sentence"></div>
+    <div class="bank" id="bank" aria-label="Available words"></div>
+    <p class="feedback" id="feedback"></p>
+
+    <div class="s-actions">
+      <button class="btn" id="check">✓ Check</button>
+      <button class="btn ghost" id="hint">💡 Hint</button>
+      <button class="btn ghost" id="clear">✕ Clear</button>
+      <button class="btn ghost" id="nextS">Next →</button>
+    </div>
+    <div class="progress"><span id="bar"></span></div>
+  </section>
+
+  <p class="sr" id="live" role="status" aria-live="polite"></p>
+
+  <footer>
+    <span>33 expressions · 20 sentences · English ↔ Español</span>
+    <span>Tip: say the word out loud every time you find a pair.</span>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+  <div class="panel">
+    <h2 id="ov-title">Well <em>done!</em></h2>
+    <p id="ov-msg">You matched every pair.</p>
+    <div class="result">
+      <div class="pill"><b id="r-moves">0</b><span>Moves</span></div>
+      <div class="pill"><b id="r-time">0:00</b><span>Time</span></div>
+      <div class="pill"><b id="r-acc">0%</b><span>Accuracy</span></div>
+    </div>
+    <div class="review">
+      <p style="margin-bottom:8px">Review the vocabulary / Repasa el vocabulario:</p>
+      <ul id="r-list"></ul>
+    </div>
+    <div class="panel-actions">
+      <button class="btn" id="again">Play again</button>
+      <button class="btn ghost" id="next">Next set →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------ VOCABULARY ------------------ */
+const SETS = {
+  A:{name:"Feelings & Fears", data:[
+    ["worried about","preocupado/a por"],["excited about","ilusionado/a por"],["scared","asustado/a"],
+    ["main fear","miedo principal"],["feel like","tener ganas de"],["suddenly","de repente"],
+    ["amazing","increíble"]]},
+  B:{name:"School Life", data:[
+    ["enroll","matricularse"],["sign","firmar"],["hand in","entregar (un trabajo)"],
+    ["get good marks","sacar buenas notas"],["work hard","trabajar duro"],["pass the school year","aprobar el curso"],
+    ["fail the year","suspender el curso"],["gap year","año sabático"]]},
+  C:{name:"Dreams & Future", data:[
+    ["dream of","soñar con"],["dream world","mundo de ensueño"],["dream job","el trabajo soñado"],
+    ["think about","pensar en"],["look forward to","esperar con ganas"],["become","llegar a ser"],
+    ["went on","siguió, continuó"],["onwards","en adelante"]]},
+  D:{name:"Skills & Success", data:[
+    ["skills","habilidades"],["strengths","fortalezas"],["weaknesses","debilidades"],
+    ["be good at","ser bueno/a en"],["able to","capaz de"],["improve","mejorar"],
+    ["face problems","afrontar problemas"],["do well","hacerlo bien"],["do my best","dar lo mejor de mí"],
+    ["successful","exitoso/a"]]}
+};
+const ORDER = ["A","B","C","D","MIX"];
+const ALL = Object.keys(SETS).reduce((a,k)=>a.concat(SETS[k].data),[]);
+
+/* ------------------ 20 SECRET SENTENCES ------------------ */
+const SENTENCES = [
+  ["I am worried about my final exams","Estoy preocupado por mis exámenes finales."],
+  ["she is excited about the new school year","Ella está ilusionada con el nuevo curso."],
+  ["my main fear is to fail the year","Mi miedo principal es suspender el curso."],
+  ["I was really scared of the oral exam","Estaba muy asustado por el examen oral."],
+  ["I want to get good marks this term","Quiero sacar buenas notas este trimestre."],
+  ["we must hand in the project on Friday","Tenemos que entregar el proyecto el viernes."],
+  ["my father is going to sign the form","Mi padre va a firmar el formulario."],
+  ["he wants to enroll in a music course","Quiere matricularse en un curso de música."],
+  ["I don't feel like studying tonight","No tengo ganas de estudiar esta noche."],
+  ["suddenly I understood the whole lesson","De repente entendí toda la lección."],
+  ["the teacher went on with the exercise","El profesor siguió con el ejercicio."],
+  ["my dream job is to become a vet","Mi trabajo soñado es llegar a ser veterinario."],
+  ["I often think about my future plans","A menudo pienso en mis planes de futuro."],
+  ["she dreams of living in an amazing dream world","Sueña con vivir en un mundo de ensueño increíble."],
+  ["I look forward to my gap year in Ireland","Espero con ganas mi año sabático en Irlanda."],
+  ["you have to work hard to pass the school year","Tienes que trabajar duro para aprobar el curso."],
+  ["I am good at maths but I must improve my skills","Soy bueno en mates pero debo mejorar mis habilidades."],
+  ["my teacher knows my strengths and my weaknesses","Mi profesor conoce mis fortalezas y mis debilidades."],
+  ["we are able to face problems and do well","Somos capaces de afrontar problemas y hacerlo bien."],
+  ["from now onwards I will do my best and be successful","De ahora en adelante daré lo mejor de mí y tendré éxito."]
+];
+
+/* ------------------ STATE ------------------ */
+const $ = s => document.querySelector(s);
+const board = $("#board");
+let deck=[], open=[], lock=false, matched=0, total=0,
+    moves=0, hits=0, streak=0, bestStreak=0, t0=null, timer=null,
+    current="MIX", sound=true, best={};
+
+/* ------------------ AUDIO ------------------ */
+let ctx=null;
+function beep(freqs, dur, type){
+  if(!sound) return;
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type||"sine"; o.frequency.value=f;
+      const t=ctx.currentTime+i*0.08;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.13,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+    });
+  }catch(e){}
+}
+function say(text){
+  if(!sound || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-GB"; u.rate=.85; u.pitch=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ------------------ HELPERS ------------------ */
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const fmt = s => Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const elapsed = () => t0 ? Math.floor((Date.now()-t0)/1000) : 0;
+
+function tick(){ $("#s-time").textContent = fmt(elapsed()); }
+function startClock(){ if(timer) return; t0=Date.now(); timer=setInterval(tick,1000); }
+function stopClock(){ clearInterval(timer); timer=null; }
+
+function hud(){
+  $("#s-pairs").textContent = matched+" / "+total;
+  $("#s-moves").textContent = moves;
+  $("#s-acc").textContent = moves ? Math.round(hits/moves*100)+"%" : "—";
+  $("#s-streak").textContent = streak;
+  const b = best[current];
+  $("#s-best").textContent = b ? b.moves+" moves · "+fmt(b.time) : "—";
+}
+
+/* ------------------ BUILD ------------------ */
+function pairsFor(key){
+  if(key==="MIX") return shuffle(ALL.slice()).slice(0,10);
+  return SETS[key].data.slice();
+}
+
+function build(key){
+  current=key;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", String(c.dataset.set===key)));
+  const pairs = pairsFor(key);
+  total = pairs.length; matched=0; moves=0; hits=0; streak=0; bestStreak=0;
+  open=[]; lock=false; stopClock(); t0=null; $("#s-time").textContent="0:00";
+
+  deck = shuffle(pairs.flatMap((p,i)=>[
+    {pair:i, lang:"en", text:p[0], en:p[0], es:p[1]},
+    {pair:i, lang:"es", text:p[1], en:p[0], es:p[1]}
+  ]));
+
+  board.innerHTML="";
+  deck.forEach((c,i)=>{
+    const btn=document.createElement("button");
+    btn.className="card"; btn.dataset.i=i;
+    btn.style.animationDelay=(i*22)+"ms";
+    btn.setAttribute("aria-label","Hidden card "+(i+1));
+    btn.innerHTML =
+      '<span class="inner">'+
+        '<span class="face back"><span>M</span></span>'+
+        '<span class="face front">'+
+          '<span class="tag '+c.lang+'">'+(c.lang==="en"?"English":"Español")+'</span>'+
+          '<span class="term">'+c.text+'</span>'+
+        '</span>'+
+      '</span>';
+    btn.addEventListener("click",()=>flip(btn,c));
+    board.appendChild(btn);
+  });
+  hud();
+}
+
+/* ------------------ PLAY ------------------ */
+function flip(btn,card){
+  if(lock || btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
+  startClock();
+  btn.classList.add("flipped");
+  btn.setAttribute("aria-label",card.text);
+  beep([620],0.10);
+  if(card.lang==="en") say(card.en);
+  open.push({btn,card});
+  if(open.length<2) return;
+
+  moves++; lock=true;
+  const [a,b]=open;
+
+  if(a.card.pair===b.card.pair){
+    hits++; matched++; streak++; bestStreak=Math.max(bestStreak,streak);
+    setTimeout(()=>{
+      a.btn.classList.add("matched"); b.btn.classList.add("matched");
+      a.btn.disabled=true; b.btn.disabled=true;
+      beep([740,988,1245],0.16,"triangle");
+      $("#live").textContent = a.card.en+" = "+a.card.es;
+      say(a.card.en);
+      open=[]; lock=false; hud();
+      if(matched===total) win();
+    },340);
+  }else{
+    streak=0;
+    a.btn.classList.add("wrong"); b.btn.classList.add("wrong");
+    beep([180,140],0.16,"sawtooth");
+    setTimeout(()=>{
+      [a,b].forEach(o=>{
+        o.btn.classList.remove("flipped","wrong");
+        o.btn.setAttribute("aria-label","Hidden card");
+      });
+      open=[]; lock=false; hud();
+    },900);
+  }
+  hud();
+}
+
+function win(){
+  stopClock();
+  const time=elapsed(), acc=Math.round(hits/moves*100);
+  const prev=best[current];
+  if(!prev || moves<prev.moves || (moves===prev.moves && time<prev.time)) best[current]={moves,time};
+  hud();
+
+  const lbl=document.querySelectorAll(".pill span");
+  lbl[0].textContent="Moves"; lbl[1].textContent="Time"; lbl[2].textContent="Accuracy";
+  $("#ov-title").innerHTML='Well <em>done!</em>';
+  $("#r-moves").textContent=moves;
+  $("#r-time").textContent=fmt(time);
+  $("#r-acc").textContent=acc+"%";
+  $("#ov-msg").textContent = acc>=80
+    ? "Outstanding memory — you matched almost every pair first time."
+    : acc>=55 ? "Good work. Play again and try to beat your number of moves."
+    : "You found them all. Now try again — fewer moves this time!";
+  $("#r-list").innerHTML = deck.filter(c=>c.lang==="en")
+    .sort((x,y)=>x.en.localeCompare(y.en))
+    .map(c=>'<li><b>'+c.en+'</b><span>'+c.es+'</span></li>').join("");
+  $("#overlay").classList.add("on");
+  beep([523,659,784,1047],0.22,"triangle");
+}
+
+/* ================= GAME 2 : SECRET SENTENCES ================= */
+let qi=0, bank=[], slot=[], solved=0, firstTry=0, hintsUsed=0, dirty=false, done=false;
+
+function loadSentence(i){
+  qi=((i%SENTENCES.length)+SENTENCES.length)%SENTENCES.length;
+  const words = SENTENCES[qi][0].split(" ");
+  bank = words.map((w,k)=>({w,id:k,used:false,locked:false}));
+  for(let t=0;t<60;t++){
+    shuffle(bank);
+    if(bank.map(o=>o.w).join(" ")!==words.join(" ")) break;
+  }
+  slot=[]; dirty=false; done=false;
+  $("#q-idx").textContent = qi+1;
+  $("#feedback").textContent=""; $("#feedback").className="feedback";
+  $("#slot").className="slot";
+  renderQ();
+}
+
+function renderQ(){
+  const slotEl=$("#slot"), bankEl=$("#bank");
+  slotEl.innerHTML=""; bankEl.innerHTML="";
+  slot.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="word in-slot"+(o.locked?" locked":"");
+    b.textContent=o.w;
+    b.setAttribute("aria-label","Remove "+o.w);
+    if(!o.locked && !done) b.addEventListener("click",()=>{
+      slot=slot.filter(x=>x!==o); o.used=false;
+      $("#slot").className="slot"; $("#feedback").textContent="";
+      renderQ();
+    });
+    slotEl.appendChild(b);
+  });
+  bank.forEach(o=>{
+    if(o.used) return;
+    const b=document.createElement("button");
+    b.className="word"; b.textContent=o.w;
+    b.setAttribute("aria-label","Add "+o.w);
+    if(!done) b.addEventListener("click",()=>{
+      o.used=true; slot.push(o);
+      $("#slot").className="slot"; $("#feedback").textContent="";
+      beep([540],0.06);
+      renderQ();
+    });
+    bankEl.appendChild(b);
+  });
+  $("#q-solved").textContent=solved;
+  $("#q-first").textContent=firstTry;
+  $("#q-hints").textContent=hintsUsed;
+  $("#bar").style.width=(solved/SENTENCES.length*100)+"%";
+}
+
+function checkSentence(){
+  if(done) return;
+  const target=SENTENCES[qi][0], attempt=slot.map(o=>o.w).join(" ");
+  const fb=$("#feedback");
+  if(attempt===target){
+    done=true; solved++;
+    if(!dirty) firstTry++;
+    $("#slot").className="slot ok";
+    slot.forEach(o=>o.locked=true);
+    fb.className="feedback good";
+    fb.textContent = "✓  " + target.charAt(0).toUpperCase()+target.slice(1)+".   —   "+SENTENCES[qi][1];
+    beep([740,988,1245],0.16,"triangle");
+    say(target);
+    $("#live").textContent="Correct: "+target;
+    renderQ();
+    if(solved>=SENTENCES.length) setTimeout(finishSentences,900);
+  }else{
+    dirty=true;
+    $("#slot").className="slot no";
+    fb.className="feedback bad";
+    fb.textContent = slot.length<bank.length
+      ? "Not finished yet — use all the words. / Aún faltan palabras."
+      : "Not quite. Check the word order and try again. / Casi: revisa el orden.";
+    beep([180,140],0.16,"sawtooth");
+  }
+}
+
+function hintSentence(){
+  if(done) return;
+  const words=SENTENCES[qi][0].split(" ");
+  const pos=slot.length;
+  if(pos>=words.length) return;
+  // remove any wrong word already sitting at this position, then place the right one
+  const need=words[pos];
+  const cand=bank.find(o=>!o.used && o.w===need);
+  if(!cand) return;
+  cand.used=true; slot.push(cand); cand.locked=true;
+  hintsUsed++; dirty=true;
+  $("#slot").className="slot"; $("#feedback").textContent="";
+  beep([880],0.09);
+  renderQ();
+}
+
+function finishSentences(){
+  $("#r-moves").textContent=solved;
+  $("#r-time").textContent=firstTry;
+  $("#r-acc").textContent=hintsUsed;
+  document.querySelectorAll(".pill span")[0].textContent="Sentences";
+  document.querySelectorAll(".pill span")[1].textContent="First try";
+  document.querySelectorAll(".pill span")[2].textContent="Hints";
+  $("#ov-title").innerHTML='All twenty <em>solved!</em>';
+  $("#ov-msg").textContent="You built every secret sentence. Read them all out loud once more.";
+  $("#r-list").innerHTML=SENTENCES.map(s=>
+    '<li><b>'+s[0].charAt(0).toUpperCase()+s[0].slice(1)+'.</b><span>'+s[1]+'</span></li>').join("");
+  $("#overlay").classList.add("on");
+  beep([523,659,784,1047],0.22,"triangle");
+}
+
+/* ------------------ MODE SWITCH ------------------ */
+let mode="memory";
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".mode-btn").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
+  $("#mode-memory").hidden = m!=="memory";
+  $("#mode-sentence").hidden = m!=="sentence";
+  $("#overlay").classList.remove("on");
+  if(m==="memory"){ stopClock(); build(current); }
+  else { solved=0; firstTry=0; hintsUsed=0; loadSentence(0); }
+}
+
+/* ------------------ EVENTS ------------------ */
+document.querySelectorAll(".mode-btn").forEach(b=>
+  b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("#check").addEventListener("click",checkSentence);
+$("#hint").addEventListener("click",hintSentence);
+$("#clear").addEventListener("click",()=>{
+  if(done) return;
+  slot.forEach(o=>{o.used=false;o.locked=false}); slot=[];
+  $("#slot").className="slot"; $("#feedback").textContent=""; renderQ();
+});
+$("#nextS").addEventListener("click",()=>loadSentence(qi+1));
+
+document.querySelectorAll(".chip").forEach(c=>
+  c.addEventListener("click",()=>{ $("#overlay").classList.remove("on"); build(c.dataset.set); }));
+$("#restart").addEventListener("click",()=>{
+  if(mode==="memory") build(current);
+  else { solved=0; firstTry=0; hintsUsed=0; loadSentence(0); }
+});
+$("#again").addEventListener("click",()=>{
+  $("#overlay").classList.remove("on");
+  if(mode==="memory") build(current);
+  else { solved=0; firstTry=0; hintsUsed=0; loadSentence(0); }
+});
+$("#next").addEventListener("click",()=>{
+  $("#overlay").classList.remove("on");
+  if(mode==="memory") build(ORDER[(ORDER.indexOf(current)+1)%ORDER.length]);
+  else setMode("memory");
+});
+$("#sound").addEventListener("click",e=>{
+  sound=!sound;
+  e.currentTarget.setAttribute("aria-pressed",String(sound));
+  e.currentTarget.textContent = sound ? "🔊 Sound" : "🔇 Muted";
+  if(!sound && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") $("#overlay").classList.remove("on");
+  if(e.target.tagName==="INPUT") return;
+  const k=e.key.toLowerCase();
+  if(k==="r") $("#restart").click();
+  if(k==="m") setMode(mode==="memory"?"sentence":"memory");
+  if(mode==="sentence"){
+    if(e.key==="Enter"){ e.preventDefault(); done ? loadSentence(qi+1) : checkSentence(); }
+    if(k==="h") hintSentence();
+  }
+});
+
+build("MIX");
+loadSentence(0);
+})();
+</script>
+</body>
+</html>
